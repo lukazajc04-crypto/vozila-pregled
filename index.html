@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#0c100e">
+<meta name="apple-mobile-web-app-title" content="Vozila">
+<link rel="apple-touch-icon" href="ikona.png">
+<link rel="icon" href="ikona.png">
+<title>Vozila na javnih prodajah</title>
+<style>
+:root{
+  --bg:#fff; --soft:#f5f7f6; --sunk:#edf1ef; --ink:#0f1613; --muted:#5b6862; --line:#e3e8e5;
+  --act:#0f1613; --on-act:#fff; --accent:#0a6b3c; --accent-soft:#e2f2e9; --brand:#0b5d34;
+  --hot:#b3261e; --warm:#855000; --shape:#7f8f86; --p1:#f7f9f8; --p2:#e8edea;
+  --text:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI",Roboto,sans-serif;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0c100e; --soft:#151b18; --sunk:#1d2521; --ink:#eef3f0; --muted:#98a69f; --line:#252e2a;
+  --act:#eef3f0; --on-act:#0c100e; --accent:#74d6a1; --accent-soft:#143325;
+  --hot:#ff9a8f; --warm:#efbd6c; --shape:#6d7d75; --p1:#1a211e; --p2:#141a17;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--text);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1352px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+header{padding-top:env(safe-area-inset-top)}
+.top{display:flex;align-items:center;gap:12px;padding-top:14px;padding-bottom:14px}
+.plate{flex:none;display:flex;align-items:center;height:26px;border-radius:5px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #c9d2cd;color:#0f1613;font:700 .82rem/1 "Bahnschrift","DIN Alternate","Roboto Condensed",var(--text);letter-spacing:.06em}
+.plate::before{content:"";width:8px;height:100%;background:#1f4fa3;margin-right:6px} .plate::after{content:"";width:6px}
+.id{min-width:0;flex:1;display:flex;flex-direction:column}
+h1{font:650 1.0625rem/1.25 var(--display);margin:0;letter-spacing:-.012em}
+#age{display:flex;align-items:center;gap:7px;background:none;border:0;padding:4px 0;margin:-3px 0 -4px;font-size:.8125rem;color:var(--muted);text-align:left}
+#age::before{content:"";width:7px;height:7px;border-radius:4px;background:#1f9d5b;flex:none} #age:empty{visibility:hidden}
+#age.old{color:var(--warm)} #age.old::before{background:#d98a00}
+.tabs{border-bottom:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.stats button{background:none;border:0;padding:6px 0 12px;text-align:left;min-width:0;color:var(--muted);box-shadow:0 1px 0 transparent}
+.stats b{display:block;font:600 1.75rem/1.1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stats span{display:block;font-size:.8125rem;line-height:1.3;margin-top:3px;white-space:nowrap}
+.stats [aria-pressed=true]{color:var(--ink);box-shadow:0 1px 0 var(--ink),inset 0 -1px 0 var(--ink)}
+.stats [aria-pressed=true] span{font-weight:600}
+
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 8px}
+.bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.find{position:relative;flex:1;min-width:0;order:1}
+.find .i{position:absolute;left:13px;top:12px;color:var(--muted);pointer-events:none}
+#q{width:100%;height:44px;border:1px solid transparent;border-radius:12px;background:var(--soft);padding:0 12px 0 42px;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:var(--muted);opacity:1}
+#q:focus{outline:0;border-color:var(--ink);background:var(--bg)}
+#more{order:2;display:flex;align-items:center;gap:8px;height:44px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 16px 0 13px;white-space:nowrap}
+#more.on{border-color:var(--ink);font-weight:600}
+#sort{display:none}
+.chips{order:4;flex:0 0 calc(100% + 32px);display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:38px;border:0;background:none;border-radius:19px;padding:0 13px;font-size:.9375rem}
+.chips i{font-style:normal;font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:3px}
+.chips [aria-pressed=true]{background:var(--act);color:var(--on-act);font-weight:600}
+.chips [aria-pressed=true] i{color:inherit;opacity:.7;font-weight:400}
+.chips .mine{background:var(--accent-soft);color:var(--accent);margin-right:4px}
+.chips .mine[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.chips .mine i{color:inherit;font-weight:650}
+
+main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+h2{font:650 1.25rem/1.25 var(--display);letter-spacing:-.018em;margin:22px 0 4px}
+h2 span{font-weight:400;color:var(--muted);font-size:.9375rem;letter-spacing:0;margin-left:10px;white-space:nowrap}
+section+section h2{margin-top:40px}
+.car{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;width:100%;text-align:left;padding:14px 0;background:none;border:0;border-bottom:1px solid var(--line)}
+.car:last-child{border-bottom:0}
+.car:focus-visible{border-radius:14px}
+.pic{position:relative;align-self:start;aspect-ratio:4/3;border-radius:12px;background:linear-gradient(var(--p1),var(--p2));display:grid;place-items:center;overflow:hidden}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.v{width:66%;height:auto;aspect-ratio:2.5;fill:none;stroke:var(--shape);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round} .v .lo,symbol .lo{opacity:.5}
+.pic .v{margin-bottom:12px}
+.pill{position:absolute;border-radius:12px;padding:0 8px;font-size:.75rem;line-height:22px;font-weight:600;background:#fff;color:#0f1613;font-variant-numeric:tabular-nums;box-shadow:0 1px 3px rgb(15 22 19/.16)}
+.due{left:6px;bottom:6px} .due.hot{background:#c02a20;color:#fff} .due.warm{color:#855000}
+.new{left:6px;top:6px;background:var(--brand);color:#fff}
+.star{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:13px;display:grid;place-items:center;background:#fff;color:#0f1613;box-shadow:0 1px 3px rgb(15 22 19/.16)} .star .i{width:14px;height:14px;fill:currentColor}
+.meta>i{font-style:normal} .nw{white-space:nowrap}
+.body{min-width:0;display:flex;flex-direction:column;gap:2px}
+.name{font-weight:600;line-height:1.3;letter-spacing:-.008em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:.875rem;line-height:1.42;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.bad{color:var(--warm);font-weight:550} .stop{color:var(--hot);font-weight:550}
+.money{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;margin-top:auto;padding-top:6px}
+.price{font:650 1.1875rem/1.25 var(--display);letter-spacing:-.018em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.price.none{font:400 .9375rem/1.6 var(--text);letter-spacing:0;color:var(--muted)}
+.off{border-radius:6px;padding:0 6px;font-size:.8125rem;line-height:21px;font-weight:650;background:var(--accent-soft);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.was{font-size:.8125rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sk{pointer-events:none} .sk .body{gap:9px;padding-top:4px} .sk i{display:block;height:12px;border-radius:6px;background:var(--sunk)} .sk i:nth-child(2){width:72%} .sk i:nth-child(3){width:38%}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;padding:0 16px;text-decoration:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+.btn.go{background:var(--act);border-color:var(--act);color:var(--on-act);font-weight:600}
+.msg{padding:72px 8px;text-align:center;color:var(--muted)} .msg p{margin:0 auto 18px;max-width:38ch}
+.msg strong{display:block;color:var(--ink);font:650 1.25rem/1.3 var(--display);letter-spacing:-.015em;margin-bottom:6px}
+.end{margin-top:48px;border-top:1px solid var(--line);padding-top:8px}
+.foot{font-size:.875rem;color:var(--muted);margin:14px 0 0;max-width:56ch}
+.src{font-size:.875rem}
+.src summary{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;font-weight:600;list-style:none}
+.src summary::before{content:"";width:7px;height:7px;border-radius:4px;background:#1f9d5b;flex:none} .src.bad-src summary::before{background:#c02a20}
+.src summary::-webkit-details-marker{display:none} .src summary span{font-weight:400;color:var(--muted);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.src ul{list-style:none;margin:0;padding:0 0 6px} .src li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 14px;padding:8px 0;border-top:1px solid var(--line)}
+.src li b{font-weight:500} .src li span{color:var(--muted);font-variant-numeric:tabular-nums} .src .down span{color:var(--hot);font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:var(--act);color:var(--on-act);border:0;border-radius:23px;padding:0 20px;min-height:46px;white-space:nowrap;box-shadow:0 10px 32px rgb(0 0 0/.22)}
+
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:none;height:100dvh;max-height:none;margin:0;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgb(9 14 12/.5)}
+.dtop{flex:none;display:flex;align-items:center;gap:2px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px}
+.dtop strong{flex:1;min-width:0;font:650 1.0625rem/1.3 var(--display);letter-spacing:-.012em;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtop button{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;height:44px;border:0;background:none;border-radius:12px;padding:0 12px;font-size:.9375rem}
+.dtop button:hover{background:var(--soft)}
+.dtop [aria-pressed=true]{font-weight:600} .dtop [aria-pressed=true] .i{fill:currentColor}
+.dbody{flex:1;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.pad{padding:0 16px}
+.galw{position:relative}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:var(--soft);scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal figure{position:relative;flex:none;width:100%;margin:0;aspect-ratio:var(--ar,1.333);scroll-snap-align:center;display:grid;place-items:center}
+.gal .v{width:40%}
+.gal img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.gal figcaption{position:absolute;right:12px;bottom:12px;background:rgb(12 16 14/.68);color:#fff;border-radius:12px;padding:0 10px;font-size:.8125rem;line-height:24px;font-variant-numeric:tabular-nums}
+.nav{display:none}
+.main,.rest{padding:0 16px}
+.dname{font:650 1.5rem/1.2 var(--display);letter-spacing:-.022em;margin:20px 0 4px;overflow-wrap:anywhere}
+.dsub{color:var(--muted);margin:0}
+.dprice{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:16px 0 0}
+.dprice .price{font-size:2.125rem;line-height:1.15;letter-spacing:-.03em} .dprice .price.none{font-size:1.125rem;letter-spacing:0} .dprice .was{font-size:.9375rem} .dprice .off{font-size:.9375rem;line-height:26px;padding:0 8px;border-radius:8px}
+.dprice small{flex-basis:100%;font-size:.875rem;color:var(--muted)}
+.flags{list-style:none;margin:12px 0 0;padding:0;font-size:.9375rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 16px} .flags .good{color:var(--accent);font-weight:550}
+h3{font:650 1.0625rem/1.3 var(--display);letter-spacing:-.012em;margin:36px 0 12px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;padding:0 0 18px 24px}
+.steps li:last-child{padding-bottom:0}
+.steps li::before{content:"";position:absolute;left:1px;top:7px;width:9px;height:9px;border-radius:5px;background:var(--ink)}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:5px;top:20px;bottom:-3px;width:1px;background:var(--line)}
+.steps b{font-weight:600} .steps .when{text-align:right;font-variant-numeric:tabular-nums}
+.steps small{font-size:.875rem;color:var(--muted);overflow-wrap:anywhere} .steps .when small{white-space:nowrap}
+.steps .past{color:var(--muted)} .steps .past::before{background:var(--line)} .steps .hot::before{background:#c02a20} .steps .hot .when small{color:var(--hot);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.main .acts .btn{flex:1 1 auto} .main .acts .go{flex-basis:100%}
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 18px}
+.spec div{background:var(--bg);padding:12px 14px} .spec dt{font-size:.8125rem} .spec dd{font-weight:600;font-variant-numeric:tabular-nums}
+.spec div:last-child:nth-child(odd){grid-column:1/-1}
+.data{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 24px;margin:0;font-size:.9375rem}
+dl{margin:0} dt{color:var(--muted)} dd{margin:0;overflow-wrap:anywhere}
+dd button{border:0;background:none;padding:0 0 0 8px;color:var(--accent);font-size:.875rem;min-height:24px}
+.text{margin:0;font-size:.9375rem;line-height:1.6;overflow-wrap:anywhere;max-width:70ch}
+.calc{background:var(--soft);border-radius:16px;padding:16px}
+.calc .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.calc label,.field{font-size:.8125rem;line-height:1.3;color:var(--muted);display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+input[type=number],input[type=text],select,textarea{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:1rem}
+select{-webkit-appearance:none;appearance:none;padding-right:34px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(-45deg,transparent 50%,var(--muted) 50%);background-size:5px 5px;background-position:right 18px top 20px,right 13px top 20px;background-repeat:no-repeat}
+input[type=number]{-moz-appearance:textfield;appearance:textfield} input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+textarea{height:84px;padding:11px 12px;resize:vertical;display:block}
+.calc output{display:block;margin-top:14px;font-size:.9375rem;color:var(--muted)} .calc output b{display:block;color:var(--ink);font:650 1.75rem/1.25 var(--display);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;padding-top:10px}
+.form .wide{grid-column:1/-1}
+.chk{grid-column:1/-1;display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin-top:-6px}
+.chk input{-webkit-appearance:none;appearance:none;flex:none;width:44px;height:26px;margin:0;border-radius:13px;background:color-mix(in srgb,var(--muted) 42%,var(--bg));position:relative;cursor:pointer}
+.chk input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.25)}
+.chk input:checked{background:#1b8a50} .chk input:checked::after{left:21px}
+.mylist{list-style:none;margin:0;padding:0} .mylist li{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);min-height:48px}
+.mylist button{border:0;background:none;color:var(--hot);min-height:44px;padding:0 4px}
+.dfoot{flex:none;display:flex;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.dfoot .go{flex:1}
+@media (max-width:359px){.stats span{font-size:.72rem}.car{grid-template-columns:108px minmax(0,1fr)}}
+@media (min-width:760px){
+  .wrap{padding-left:32px;padding-right:32px}
+  .top{padding-top:22px;padding-bottom:26px;gap:14px} .id{flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
+  .plate{height:30px;font-size:.95rem} h1{font-size:1.1875rem} #age{font-size:.875rem}
+  .stats{display:flex;gap:56px} .stats button{padding-bottom:18px} .stats b{font-size:2.75rem} .stats span{font-size:.9375rem;margin-top:4px}
+  .bar{padding:16px 0 12px} .chips{flex-basis:100%;margin:0;padding:2px 0}
+  #sort{display:block;order:2;width:206px;height:44px;font-size:.9375rem;padding-right:36px;background-position:right 18px top 19px,right 13px top 19px} #more{order:3}
+  h2{font-size:1.5rem;margin:24px 0 18px} section+section h2{margin-top:56px}
+  .cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(264px,1fr));gap:36px 24px}
+  .car{grid-template-columns:none;grid-template-rows:auto 1fr;gap:14px;padding:0;border:0}
+  .pic{align-self:auto;border-radius:16px} .v{stroke-width:1.4} .pic .v{margin-bottom:0}
+  .pill{font-size:.8125rem;line-height:26px;border-radius:13px;padding:0 10px} .due{left:12px;bottom:12px} .new{left:12px;top:12px}
+  .star{right:12px;top:12px;width:32px;height:32px;border-radius:16px} .star .i{width:16px;height:16px}
+  .name{font-size:1.0625rem} .meta{display:block;font-size:.9375rem} .meta>span{display:block} .meta>i{display:none} .price{font-size:1.3125rem} .money{padding-top:8px}
+  dialog{width:min(760px,94vw);height:min(900px,93dvh);margin:auto;border-radius:20px;box-shadow:0 32px 90px rgb(0 0 0/.28)}
+  .dtop{padding:10px 14px} .pad,.main,.rest{padding-left:28px;padding-right:28px}
+  dialog#filters{width:min(560px,94vw);height:auto;max-height:93dvh} #filters .dtop{padding:16px 14px 6px 20px}
+  .dfoot{padding:14px 28px 18px}
+  .spec{grid-template-columns:repeat(3,minmax(0,1fr))} .spec div:last-child:nth-child(odd){grid-column:auto} .spec div:last-child:nth-child(3n+1){grid-column:1/-1} .spec div:last-child:nth-child(3n+2){grid-column:span 2}
+}
+@media (min-width:1040px){
+  .tools{flex-wrap:nowrap} .find{flex:0 0 272px} .chips{order:1;flex:1 1 0;min-width:0;padding:3px 0 3px 8px}
+  .tools.two{flex-wrap:wrap} .two .find{flex:1 1 0} .two .chips{order:4;flex:0 0 100%;padding-left:0}
+  dialog#card{width:min(1140px,94vw)}
+  .detail{display:grid;grid-template-columns:minmax(0,1fr) 384px;grid-template-rows:auto 1fr;gap:0 40px;padding:2px 32px 12px 28px}
+  .detail .main,.detail .rest{padding:0} .galw{grid-column:1} .gal{border-radius:16px} .main{grid-column:2;grid-row:1/span 2} .rest{grid-column:1}
+  .main .dname{margin-top:4px;font-size:1.625rem} .nogal .rest{grid-row:1} .nogal .rest h3:first-child{margin-top:8px}
+  .end{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:0 64px;padding-top:12px} .foot{justify-self:end}
+}
+@media (hover:hover){
+  .car:hover .name{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+  .btn:hover,#more:hover{border-color:var(--muted)} .btn.go:hover{opacity:.88} .stats button:hover{color:var(--ink)} .chips button:hover:not([aria-pressed=true],.mine){background:var(--soft)}
+  .nav{display:grid;place-items:center;position:absolute;top:50%;margin-top:-22px;width:44px;height:44px;border:0;border-radius:22px;background:#fff;color:#0f1613;box-shadow:0 2px 10px rgb(0 0 0/.2)} .nav.prev{left:14px} .nav.next{right:14px} .nav[disabled]{opacity:0;pointer-events:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .pic img,.gal img{animation:in .3s} @keyframes in{from{opacity:0}}
+  .pic img{transition:transform .5s cubic-bezier(.2,.7,.2,1)} .chk input,.chk input::after{transition:.18s}
+  .sk .pic,.sk i{animation:sk 1.4s ease-in-out infinite alternate} @keyframes sk{to{opacity:.5}}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.car:hover .pic img{transform:scale(1.035)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-avto" viewBox="0 0 160 64"><path d="M25 47h-9c-3.500 0-6-2-6.300-5.500l-.5-8c-.2-3.500 1.300-6 4.300-7.200l14-5C36 14.500 46 10.500 59 10.500h14c12 0 20.500 3.500 29 10.500l3 2.500c15 1.200 28 3.300 36 6.800 5.500 2.400 8.300 5.700 8.700 10l.2 2.700c.2 2.600-1.200 4-3.900 4h-8.500M112.500 47H50"/><path d="M36 22.500c6.500-4.800 13.500-7 23-7h12.500c9 0 16 2.200 22.500 7zM66 15.500l-1.500 7"/><path class="lo" d="M14 31h7M137 33.500h8.500M58 28.500h6"/><circle cx="37.500" cy="47" r="9"/><circle cx="125" cy="47" r="9"/><circle class="lo" cx="37.500" cy="47" r="4"/><circle class="lo" cx="125" cy="47" r="4"/></symbol>
+<symbol id="i-kombi" viewBox="0 0 160 64"><path d="M25 48h-8c-4 0-6.500-2.500-6.500-6.500V13c0-4.500 2.500-7 7-7h78c7.500 0 12 2 16.500 7.500L122 26l17 4c6.500 1.600 9.500 5 9.500 10.500v3c0 3-1.600 4.500-4.500 4.500h-7M112 48H50"/><path d="M89 12h6.500c5 0 8 1.300 11 5l7 9H89zM82 6v35"/><path class="lo" d="M16 14v9M137 34h8M70 27h6M92.500 31.500h5"/><circle cx="37.500" cy="48" r="9"/><circle cx="124.500" cy="48" r="9"/><circle class="lo" cx="37.500" cy="48" r="4"/><circle class="lo" cx="124.500" cy="48" r="4"/></symbol>
+<symbol id="i-tovorno" viewBox="0 0 160 64"><path d="M8.500 5h92v36h-92zM20 49H8.500v-8M104 49H45"/><path d="M106 12h22c4 0 7 1.500 9 5l8.500 14.500c1.300 2.200 2 4.300 2 6.800V45c0 2.600-1.400 4-4 4h-5M113 49h-7V12"/><path d="M113 18h13c2.500 0 4.200.9 5.500 3l5.500 9.500h-24z"/><path class="lo" d="M116 36h5M140 40h7.500M31 5v36M54 5v36M77 5v36"/><circle cx="32.500" cy="49" r="9"/><circle cx="125.500" cy="49" r="9"/><circle class="lo" cx="32.500" cy="49" r="4"/><circle class="lo" cx="125.500" cy="49" r="4"/></symbol>
+<symbol id="i-motor" viewBox="0 0 160 64"><circle cx="45" cy="44" r="14"/><circle cx="116" cy="44" r="14"/><circle class="lo" cx="45" cy="44" r="5"/><circle class="lo" cx="116" cy="44" r="5"/><path d="M116 44 101 12.500M95 9.500h9.500M45 44l17-9M62 47h27l10-20"/><path d="M36 21.500c9-1.500 17 0 24 4.500h12c3-5.500 8-8.500 15-8.500 6 0 10 1.700 13.500 5l-5 8.500c-2.500 4-6 6-10.500 6H64c-3-7-10-11.500-19-12.500-4 0-7-1-9-3z"/><path class="lo" d="M69 38v5h16v-6M104 20l6-1.500"/></symbol>
+<symbol id="i-prikolica" viewBox="0 0 160 64"><path d="M28 7h118v33H28zM28 44H8.500M8.500 41v6M28 40v8h51M107 48h39v-8"/><path class="lo" d="M57.500 7v33M87 7v33M116.500 7v33"/><circle cx="93" cy="48" r="9"/><circle class="lo" cx="93" cy="48" r="4"/></symbol>
+<symbol id="i-traktor" viewBox="0 0 160 64"><circle cx="56" cy="40" r="18"/><circle class="lo" cx="56" cy="40" r="7.500"/><circle cx="117" cy="47" r="11"/><circle class="lo" cx="117" cy="47" r="4.500"/><path d="M40 4h39M44 4l-3.500 19M75 4l5 21h37c5 0 8 2.500 8 7v3.500M77 46h28M59.500 22l1.500-13h9.500l4 16"/><path class="lo" d="M108 25V12M92 31h14M92 36h11"/></symbol>
+<symbol id="n-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></symbol>
+<symbol id="n-set" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.500"/><circle cx="8" cy="16" r="2.500"/></symbol>
+<symbol id="n-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="n-save" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.500L6 20V5a1 1 0 0 1 1-1z"/></symbol>
+<symbol id="n-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500 12 3.500l4 4M6 11.500V19a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7.500"/></symbol>
+<symbol id="n-prev" viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></symbol><symbol id="n-next" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol>
+</defs></svg>
+
+<header>
+  <div class="wrap top"><span class="plate" aria-hidden="true">VOZ</span><div class="id"><h1>Vozila na javnih prodajah</h1><button id="age" title="Preveri znova"></button></div></div>
+  <div class="tabs"><div class="wrap stats" id="stats" hidden>
+    <button data-view="all"><b></b><span>vsa vozila</span></button>
+    <button data-view="new"><b></b><span>nova v 24&nbsp;h</span></button>
+    <button data-view="soon"><b></b><span>rok v 3&nbsp;dneh</span></button>
+    <button data-view="deal" title="Izklicna cena je vsaj 30 % pod uradno ocenjeno vrednostjo"><b></b><span>pod oceno</span></button>
+  </div></div>
+</header>
+
+<div class="bar" id="bar" hidden><div class="wrap tools">
+  <label class="find"><svg class="i" aria-hidden="true"><use href="#n-find"/></svg><input id="q" type="search" placeholder="Znamka, model, kraj, VIN" aria-label="Iskanje" autocomplete="off" enterkeyhint="search"></label>
+  <select id="sort" aria-label="Vrstni red"><option value="new">Najnovejša najprej</option><option value="due">Najkrajši rok</option>
+        <option value="deal">Najbolj pod ocenjeno vrednostjo</option><option value="near">Najbližja</option>
+        <option value="low">Najcenejša</option><option value="high">Najdražja</option></select>
+  <button id="more" aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="#n-set"/></svg><span>Filtri</span></button>
+  <div class="chips" id="chips" role="group" aria-label="Vrsta vozila in moja iskanja"></div>
+</div></div>
+
+<main class="wrap" id="list"><h2 role="status">Nalagam vozila …</h2><div class="cars" aria-hidden="true"><div class="car sk"><span class="pic"></span><span class="body"><i></i><i></i><i></i></span></div><div class="car sk"><span class="pic"></span><span class="body"><i></i><i></i><i></i></span></div><div class="car sk"><span class="pic"></span><span class="body"><i></i><i></i><i></i></span></div><div class="car sk"><span class="pic"></span><span class="body"><i></i><i></i><i></i></span></div><div class="car sk"><span class="pic"></span><span class="body"><i></i><i></i><i></i></span></div><div class="car sk"><span class="pic"></span><span class="body"><i></i><i></i><i></i></span></div><div class="car sk"><span class="pic"></span><span class="body"><i></i><i></i><i></i></span></div><div class="car sk"><span class="pic"></span><span class="body"><i></i><i></i><i></i></span></div></div></main>
+<button id="toast" hidden></button>
+
+<dialog id="card" aria-labelledby="dtitle"></dialog>
+
+<dialog id="filters" aria-labelledby="ftitle">
+  <div class="dtop"><strong id="ftitle">Filtri in razvrščanje</strong><button data-close aria-label="Zapri"><svg class="i" aria-hidden="true"><use href="#n-x"/></svg></button></div>
+  <div class="dbody"><div class="pad">
+    <div class="form">
+      <label class="field wide">Vrstni red<select data-f="sort">
+        <option value="new">Najnovejša najprej</option><option value="due">Najkrajši rok</option>
+        <option value="deal">Najbolj pod ocenjeno vrednostjo</option><option value="near">Najbližja</option>
+        <option value="low">Najcenejša</option><option value="high">Najdražja</option></select></label>
+      <label class="field">Znamka<select data-f="brand"></select></label>
+      <label class="field">Letnik od<select data-f="year"></select></label>
+      <label class="field">Cena od (€)<input type="number" inputmode="numeric" min="0" step="100" data-f="min" placeholder="0"></label>
+      <label class="field">Cena do (€)<input type="number" inputmode="numeric" min="0" step="100" data-f="max" placeholder="brez omejitve"></label>
+      <label class="field">Moj kraj<input type="text" id="home" list="towns" placeholder="npr. Novo mesto" autocomplete="off"></label>
+      <datalist id="towns"></datalist>
+      <label class="field">Razdalja do (zračna)<select data-f="dist"><option value="0">vsa Slovenija</option><option value="20">20 km</option><option value="40">40 km</option><option value="60">60 km</option><option value="100">100 km</option></select></label>
+      <label class="chk"><input type="checkbox" data-f="pics">Samo vozila s fotografijo</label>
+      <label class="chk"><input type="checkbox" data-f="flaw">Skrij poškodovana, v okvari in brez ključev</label>
+      <label class="chk"><input type="checkbox" data-f="late">Skrij, če je rok za varščino že mimo</label>
+      <label class="chk"><input type="checkbox" data-f="firm">Skrij prodaje samo za podjetja</label>
+      <label class="chk"><input type="checkbox" data-f="court">Skrij sodne in stečajne</label>
+    </div>
+    <div class="acts"><button class="btn" id="keep">Shrani to iskanje</button><button class="btn" id="csv">Izvozi v Excel</button><button class="btn" data-reset>Počisti filtre</button></div>
+    <div id="mine"></div>
+  </div></div>
+  <div class="dfoot"><button class="btn go" data-close id="show"></button></div>
+</dialog>
+
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem("vozila." + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem("vozila." + k, JSON.stringify(v)); } catch {} }
+};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const safeUrl = u => /^https?:\/\//i.test(u) ? u : "#";
+const num = v => v.toLocaleString("sl-SI", {maximumFractionDigits: 0, useGrouping: "always"});
+const eur = v => num(v) + " €";
+const fold = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const TYPES = {avto:"Osebna", kombi:"Kombiji", tovorno:"Tovorna", motor:"Motorji", prikolica:"Prikolice", traktor:"Traktorji"};
+const ONE = {avto:"osebno", kombi:"kombi", tovorno:"tovorno", motor:"motor", prikolica:"prikolica", traktor:"traktor"};
+const DAYS = ["nedelja","ponedeljek","torek","sreda","četrtek","petek","sobota"];
+const NONE = {sort:"new", type:"", brand:"", min:0, max:0, year:0, dist:0, pics:false, flaw:false, late:false, firm:false, court:false};
+
+let data = null, view = "all", openId = null, activeSearch = null;
+let f = {...NONE, ...store.get("filtri", {})};
+let home = store.get("dom", null);
+const saved = new Set(store.get("shranjena", [])), hidden = new Set(store.get("skrita", []));
+let searches = store.get("iskanja", []), notes = store.get("opombe", {}), sums = store.get("izracuni", {});
+
+/* ---------- čas ---------- */
+const day0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const parse = s => { const [d, t] = s.split("T"), [y, m, g] = d.split("-").map(Number), [h, n] = (t || "0:0").split(":").map(Number); return new Date(y, m - 1, g, h, n); };
+const daysTo = s => Math.round((day0(parse(s)) - day0(new Date())) / 864e5);
+const dm = s => { const d = parse(s); return d.getDate() + ". " + (d.getMonth() + 1) + "."; };
+const dmy = s => dm(s) + " " + parse(s).getFullYear();
+const hm = s => s.includes("T") ? " ob " + s.slice(11, 16).replace(/^0/, "") : "";
+function dayName(s){
+  const n = daysTo(s);
+  if (n === 0) return "Danes"; if (n === -1) return "Včeraj"; if (n === 1) return "Jutri";
+  const w = DAYS[parse(s).getDay()];
+  return w[0].toUpperCase() + w.slice(1) + ", " + dm(s);
+}
+function plural(n, a){ const r = n % 100; return num(n) + " " + (r === 1 ? a[0] : r === 2 ? a[1] : r === 3 || r === 4 ? a[2] : a[3]); }
+const V = ["vozilo", "vozili", "vozila", "vozil"], NEW = ["novo", "novi", "nova", "novih"], D = ["dan", "dneva", "dni", "dni"];
+/* Objave, ki vozil ne naštejejo: naslov objave pove več kot "Vozilo (opis v objavi)". */
+const unnamed = c => c.n.startsWith("Vozilo (");
+const nm = c => unnamed(c) && c.tt ? c.tt.replace(/\s*[–-]\s*glej objavo\s*$/i, "").slice(0, 90) : c.n;
+const cap = t => t ? t[0].toUpperCase() + t.slice(1) : "";
+const ico = n => `<svg class="i" aria-hidden="true"><use href="#n-${n}"/></svg>`;
+const inDays = n => n < 0 ? "mimo" : n === 0 ? "danes" : n === 1 ? "jutri" : "čez " + plural(n, D);
+
+/* ---------- podatki ---------- */
+function readHash(){
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (p.get("k")) store.set("kljuc", p.get("k"));
+  return {key: p.get("k") || store.get("kljuc", ""), car: p.get("v")};
+}
+/* Ključ ostane v naslovu, da deluje tudi stran, dodana na začetni zaslon. */
+const tidyHash = () => history.replaceState(history.state, "", "#k=" + readHash().key);
+const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let cryptoKey = null, cryptoFor = "";
+async function getKey(key){
+  if (cryptoFor !== key) {
+    const k = bytes(key.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(key.length / 4) * 4, "="));
+    cryptoKey = await crypto.subtle.importKey("raw", k, "AES-GCM", false, ["decrypt"]); cryptoFor = key;
+  }
+  return cryptoKey;
+}
+const open_ = async (raw, key) => crypto.subtle.decrypt({name: "AES-GCM", iv: raw.slice(0, 12)}, await getKey(key), raw.slice(12));
+const decrypt = async (txt, key) => JSON.parse(new TextDecoder().decode(await open_(bytes(txt.trim()), key)));
+/* GitHub API vidi objavo takoj, Pages pa šele čez kako minuto; vedno obvelja novejša. */
+const gh = location.hostname.match(/^([\w-]+)\.github\.io$/);
+const SOURCES = [() => fetch("podatki.txt", {cache: "no-store"})];
+if (gh) SOURCES.push(() => fetch(`https://api.github.com/repos/${gh[1]}/${location.pathname.split("/")[1]}/contents/podatki.txt`,
+  {cache: "no-store", headers: {Accept: "application/vnd.github.raw+json"}}));
+let busy = false;
+async function load(){
+  const {key} = readHash();
+  if (!key) return say("Odpri povezavo iz obvestila", "Stran je zaklenjena. Odpreš jo s povezavo, ki jo dobiš v obvestilu na telefonu.");
+  if (busy) return; busy = true;
+  const errors = [];
+  await Promise.all(SOURCES.map(async get => {
+    try {
+      const r = await get(); if (!r.ok) throw new Error("HTTP " + r.status);
+      const d = await decrypt(await r.text(), key);
+      if (!data || d.t > data.t) apply(d);
+    } catch (e) { errors.push(e); }
+  }));
+  busy = false;
+  if (!data) {
+    if (errors.some(e => e.name === "OperationError" || e.name === "InvalidCharacterError" || e.name === "DataError"))
+      say("Povezava ni veljavna", "Ključ v povezavi se ne ujema. Odpri stran iz zadnjega obvestila.");
+    else say("Podatkov ni bilo mogoče naložiti", "Preveri internetno povezavo in poskusi znova.", true);
+  }
+  age();
+}
+const km = (a, b) => Math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 77.2);
+function measure(){ data.v.forEach(c => c.far = home && c.ll ? Math.round(km(home.ll, c.ll)) : null); }
+function apply(d){
+  const before = data, now = new Date();
+  d.v.forEach(c => {
+    c.left = c.d ? daysTo(c.d) : null;
+    c.ddLate = !!c.dd && daysTo(c.dd) < 0;
+    c.fresh = now - parse(c.f) < 864e5;
+    c.off = c.e && c.p ? Math.round((1 - c.p / c.e) * 100) : 0;
+    c.hay = fold([c.n, c.tt, c.s, c.y, ONE[c.t], c.src, c.kr, c.vin, c.g].join(" "));
+    c.im = c.im || []; c.w = c.w || []; c.a = c.a || [];
+  });
+  /* Dražba, ki se je danes že začela oziroma končala, ni več priložnost. */
+  const over = c => { const t = c.en || (!isBid(c) && c.st) || ""; return !c.left && t.includes("T") && parse(t) < now; };
+  d.v = d.v.filter(c => (c.left === null || c.left >= 0) && !over(c));
+  data = d; measure();
+  if (before) {
+    const ids = new Set(before.v.map(c => c.id)), n = d.v.filter(c => !ids.has(c.id)).length;
+    if (n) toast(plural(n, ["novo vozilo", "novi vozili", "nova vozila", "novih vozil"]), () => { f = {...NONE}; view = "new"; activeSearch = null; $("#q").value = ""; render(); scrollTo({top: 0}); });
+  }
+  const {car} = readHash();
+  render();
+  if (car) { tidyHash(); if (data.v.some(c => c.id === car)) show(car); else toast("Ta prodaja je že zaključena"); }
+  else tidyHash();
+}
+function toast(text, act){
+  const t = $("#toast"); t.textContent = text; t.hidden = false; toast.act = act;
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, act ? 12000 : 3500);
+  if ($("dialog[open]")) $("dialog[open]").append(t); else document.body.append(t);
+}
+function age(){
+  if (!data) { $("#age").textContent = ""; return; }
+  const m = Math.max(0, Math.round((new Date() - parse(data.t)) / 6e4));
+  $("#age").textContent = "Posodobljeno " + (m < 1 ? "pravkar" : m < 60 ? "pred " + m + " min" : dayName(data.t).toLowerCase() + hm(data.t));
+  $("#age").classList.toggle("old", m > 600);
+}
+
+/* ---------- slike (šifrirane, naložijo se, ko pridejo na zaslon) ---------- */
+const pics = new Map();
+async function picture(id, n = 0){
+  if (!pics.has(id)) pics.set(id, (async () => {
+    const r = await fetch("s/" + id + ".bin" + (n ? "?" + Date.now() : "")); if (!r.ok) throw 0;
+    return URL.createObjectURL(new Blob([await open_(new Uint8Array(await r.arrayBuffer()), readHash().key)], {type: "image/webp"}));
+  })().then(u => (pics.get(id).url = u)).catch(() => { pics.delete(id); return null; }));
+  return pics.get(id);
+}
+const put = (box, url) => {
+  if (!url || $("img", box)) return;
+  const i = new Image(); i.alt = ""; i.src = url; box.prepend(i);
+  /* Galerija se prilagodi razmerju prve fotografije, da okoli nje ni praznih robov. */
+  if (box.matches(".gal figure:first-child")) i.onload = () => box.parentNode.style.setProperty("--ar", Math.min(1.8, Math.max(1.333, i.naturalWidth / i.naturalHeight)));
+};
+/* Obvestilo pride kako minuto prej, preden GitHub objavi nove slike: poskusimo še nekajkrat. */
+async function fill(box, n = 0){
+  const url = await picture(box.dataset.im, n);
+  if (url) put(box, url); else if (n < 6 && box.isConnected) setTimeout(() => fill(box, n + 1), 15000);
+}
+const watch = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { watch.unobserve(e.target); fill(e.target); } }), {rootMargin: "400px"});
+const lazy = root => root.querySelectorAll("[data-im]").forEach(b => { const p = pics.get(b.dataset.im); p?.url ? put(b, p.url) : watch.observe(b); });
+
+/* ---------- izbor ---------- */
+const isBid = c => /zbiranj|namer/i.test(c.pr || "");
+const inView = {all: () => true, new: c => c.fresh, soon: c => c.left !== null && c.left <= 3, deal: c => c.off >= 30};
+const words = q => fold(q).split(/\s+/).filter(Boolean);
+function match(c, f, ws){
+  return !hidden.has(c.id) && !(f.firm && c.firm) && !(f.court && c.c) && !(f.flaw && c.w.some(w => /pošk|okvar|ključ/.test(w))) && !(f.late && c.ddLate) && !(f.pics && !c.im.length)
+    && !(f.max && !(c.p && c.p <= f.max)) && !(f.min && !(c.p >= f.min)) && !(f.year && !(c.y >= f.year)) && !(f.brand && c.z !== f.brand)
+    && !(f.dist && home && !(c.far !== null && c.far <= f.dist)) && ws.every(w => c.hay.includes(w));
+}
+const inType = (c, t) => !t || (t === "saved" ? saved.has(c.id) : t === "hidden" ? hidden.has(c.id) : c.t === t);
+const byDue = (a, b) => (a.left ?? 1e6) - (b.left ?? 1e6) || a.n.localeCompare(b.n, "sl");
+const SORT = {
+  new: (a, b) => b.f.localeCompare(a.f) || byDue(a, b), due: byDue, deal: (a, b) => b.off - a.off || byDue(a, b),
+  near: (a, b) => (a.far ?? 1e6) - (b.far ?? 1e6) || byDue(a, b),
+  low: (a, b) => (a.p || 1e12) - (b.p || 1e12) || byDue(a, b), high: (a, b) => (b.p || 0) - (a.p || 0) || byDue(a, b)
+};
+/* Brez izbranega vrstnega reda: pod oceno po popustu, kratki roki po roku. */
+const order = () => f.sort === "date" ? "new" : f.sort !== "new" ? f.sort : view === "deal" ? "deal" : view === "soon" ? "due" : "new";
+/* "date": najnovejša na izrecno željo, tudi v pogledih, ki imajo sicer svoj vrstni red. */
+const setSort = v => f.sort = v === "new" && (view === "deal" || view === "soon") ? "date" : v;
+const HEAD = {deal: "Najbolj pod ocenjeno vrednostjo", near: "Najbližja najprej", low: "Najcenejša najprej", high: "Najdražja najprej"};
+function groupOf(c){
+  if (order() === "new") { const n = dayName(c.f); return "Najdeno " + n[0].toLowerCase() + n.slice(1); }
+  if (order() === "due") {
+    if (c.left === null) return "Brez navedenega roka";
+    return c.left < 2 ? "Rok " + dayName(c.d).toLowerCase() : c.left <= 7 ? "Rok v 7 dneh" : c.left <= 30 ? "Rok v 30 dneh" : "Kasneje";
+  }
+  return HEAD[order()];
+}
+function selection(){
+  const ws = words($("#q").value);
+  if (f.type === "hidden") return data.v.filter(c => hidden.has(c.id));
+  return data.v.filter(c => match(c, f, ws) && inView[view](c) && inType(c, f.type));
+}
+
+/* ---------- seznam ---------- */
+function say(head, text, retry){
+  $("#list").innerHTML = `<div class="msg"><p><strong>${esc(head)}</strong>${esc(text)}</p>${retry ? '<button class="btn" data-retry>Poskusi znova</button>' : ""}</div>`;
+}
+const due = c => c.left === null ? "" : `<span class="pill due ${c.left <= 3 ? "hot" : c.left <= 7 ? "warm" : ""}">${c.left === 0 ? "Danes" : c.left === 1 ? "Jutri" : "Še " + plural(c.left, D)}</span>`;
+const shape = c => `<svg class="v" aria-hidden="true"><use href="#i-${c.t}"/></svg>`;
+const where = c => c.kr ? esc(c.kr) + (c.far !== null ? ` (${c.far} km)` : "") : "";
+const facts = c => [c.y, c.km ? num(c.km) + " km" : "", c.g, c.m === "avtomatski" ? "avtomatik" : ""].filter(Boolean).map(esc);
+/* Posebnosti prodaje: [besedilo, poudarek]. Opozorila so obarvana, ostalo je navaden podatek. */
+const flags = (c, all) => [[c.firm && "samo podjetja"], [c.nr && c.nr + ". dražba"], [c.pk && `komplet ${c.pk} predmetov`, "bad"], ...c.w.map(w => [w, "bad"]),
+  [c.ddLate && "rok za varščino " + (all ? "je potekel" : "mimo"), "stop"]].filter(x => x[0]);
+function price(c){
+  return (c.p ? `<span class="price">${eur(c.p)}</span>` : '<span class="price none">Cena ni navedena</span>')
+    + (c.off >= 5 ? `<span class="off">−${c.off} %</span><span class="was">ocena ${eur(c.e)}</span>` : "");
+}
+function card(c){
+  const opis = unnamed(c) ? ["Vozila so opisana v objavi"] : !/\s/.test(c.n) ? [esc(c.tt.slice(0, 90))] : [];
+  const sub = [...opis, ...facts(c)].join(" · "), note = [where(c), ...flags(c).map(([t, k]) => `<span class="nw${k ? " " + k : ""}">${esc(t)}</span>`)].filter(Boolean).join(" · ");
+  return `<button class="car" data-id="${c.id}"><span class="pic"${c.im[0] ? ` data-im="${c.im[0]}"` : ""}>${shape(c)}${c.fresh && order() !== "new" ? '<span class="pill new">Novo</span>' : ""}${due(c)}${saved.has(c.id) ? `<span class="star" title="Shranjeno">${ico("save")}</span>` : ""}</span>
+<span class="body"><span class="name">${esc(nm(c))}</span><span class="meta">${sub ? `<span>${sub}</span><i> · </i>` : ""}<span>${note || esc(c.s || c.src)}</span></span><span class="money">${price(c)}</span></span></button>`;
+}
+/* Na širokem zaslonu so vrste vozil ob iskanju; če jih je preveč, dobijo svojo vrstico. */
+function chipRow(){
+  const t = $("#bar .tools"), c = $("#chips"); t.classList.remove("two");
+  t.classList.toggle("two", c.scrollWidth > c.clientWidth + 1);
+}
+function render(){
+  if (!data) return;
+  store.set("filtri", f);
+  $("#stats").hidden = $("#bar").hidden = false;
+  const ws = words($("#q").value), pool = data.v.filter(c => match(c, f, ws));
+  document.querySelectorAll("#stats button").forEach(b => {
+    $("b", b).textContent = num(pool.filter(inView[b.dataset.view]).length);
+    b.setAttribute("aria-pressed", b.dataset.view === view);
+  });
+  const seen = pool.filter(inView[view]), n = t => seen.filter(c => inType(c, t)).length, x = $("#chips").scrollLeft;
+  const hid = data.v.filter(c => hidden.has(c.id)).length;
+  $("#chips").innerHTML = searches.map((s, i) => {
+      const fresh = data.v.filter(c => c.f > s.seen && match(c, {...NONE, ...s.f}, words(s.q)) && inType(c, s.f.type)).length;
+      return `<button class="mine" data-search="${i}" aria-pressed="${activeSearch === i}">${esc(s.name)}${fresh ? ` <i>${plural(fresh, NEW)}</i>` : ""}</button>`; }).join("")
+    + [["", "Vse", seen.length], ["saved", "Shranjena", n("saved")], ...Object.entries(TYPES).map(([k, l]) => [k, l, n(k)]), ["hidden", "Skrita", hid]]
+      .filter(([k, , m]) => m || k === f.type || !k).map(([k, l, m]) => `<button data-type="${k}" aria-pressed="${f.type === k}">${l} <i>${num(m)}</i></button>`).join("");
+  chipRow(); $("#chips").scrollLeft = x;
+  const on = ["brand", "min", "max", "year", "dist", "pics", "flaw", "late", "firm", "court"].filter(k => f[k]).length + (f.sort !== "new");
+  $("#more span").textContent = on ? `Filtri (${on})` : "Filtri"; $("#sort").value = order(); $("#more").classList.toggle("on", !!on);
+  const list = selection().sort(SORT[order()]);
+  $("#show").textContent = list.length ? "Pokaži " + plural(list.length, V) : "Ni takšnih vozil";
+  if (!list.length) {
+    $("#list").innerHTML = '<div class="msg"><p><strong>Ni takšnih vozil</strong>Nobeno aktivno vozilo ne ustreza izbranim pogojem.</p><button class="btn" data-reset>Pokaži vsa vozila</button></div>';
+    return age();
+  }
+  const groups = new Map();
+  list.forEach(c => { const g = groupOf(c); groups.has(g) ? groups.get(g).push(c) : groups.set(g, [c]); });
+  $("#list").innerHTML = [...groups].map(([g, cs]) => `<section><h2>${esc(g)}<span>${plural(cs.length, V)}</span></h2><div class="cars">${cs.map(card).join("")}</div></section>`).join("")
+    + `<div class="end">${sources()}<p class="foot">Podatki so zbrani samodejno iz javnih objav. Pred oddajo ponudbe vedno preveri izvirno objavo.</p></div>`;
+  lazy($("#list")); age();
+}
+
+/* Kaj je pregledano in kdaj: zadnji uspešni pregled vsakega vira. */
+function sources(){
+  const v = data.viri || []; if (!v.length) return "";
+  const bad = v.filter(s => s[4]).length;
+  return `<details class="src${bad ? " bad-src" : ""}"${bad ? " open" : ""}><summary>${bad ? `Trenutno ${bad === 1 ? "ne deluje 1 vir" : "ne deluje več virov: " + bad}` : "Vsi viri delujejo"}<span>Kaj je pregledano</span></summary><ul>`
+    + v.map(([n, ok, many, off, down]) => `<li class="${down ? "down" : ""}"><b>${esc(n[0].toUpperCase() + n.slice(1))}</b><span>${many ? `${num(many - off)} od ${num(many)} strani, ` : ""}${ok ? (down ? "nazadnje " : "") + dayName(ok).toLowerCase() + hm(ok) : "še ni pregledano"}</span></li>`).join("") + "</ul></details>";
+}
+
+/* ---------- podrobnosti ---------- */
+function steps(c){
+  const s = [], og = c.og || {}, auction = !isBid(c) && c.st;
+  if (og.cas) s.push({k: "Ogled", at: og.cas, t: [og.naslov || c.na || c.kr, og.kontakt].filter(Boolean).join(". ")});
+  if (c.dd) s.push({k: "Plačilo varščine", at: c.dd, t: c.dep ? eur(c.dep) : ""});
+  if (c.d && (!auction || c.d !== c.st.slice(0, 10))) s.push({k: isBid(c) ? "Oddaja ponudbe" : auction ? "Prijava na dražbo" : "Rok", at: c.d, t: ""});
+  if (auction) s.push({k: "Dražba", at: c.st, t: [c.na || "", c.kor ? "korak " + eur(c.kor) : ""].filter(Boolean).join(", ")});
+  return s.sort((a, b) => a.at.localeCompare(b.at));
+}
+function market(c){
+  const osebna = c.t === "avto" || /berlingo|kangoo|caddy|partner|combo|doblo/i.test(c.n);
+  if (!c.z || !osebna || c.n.startsWith("Vozilo (")) return null;
+  let m = c.n.slice(c.n.indexOf(c.z) + c.z.length).trim().split(/\s+/)[0] || "";
+  if (c.z === "BMW" && /^\d{3}/.test(m)) m = "serija " + m[0] + ":";
+  if (c.z === "Mercedes-Benz") m = (m.match(/^(GL[ABCEKS]|CL[AKS]|SL[CK]?|[ABCEGRSVX])(?=\d|$)/) || [])[1] ? m.match(/^[A-Z]+/)[0] + "-Razred" : "";
+  if (/^\d\.\d/.test(m)) m = "";
+  const brand = {"Škoda": "%8Akoda", "Citroën": "Citroen", "Land Rover": "LandRover", "DS": "DS%20Automobiles"}[c.z] || encodeURIComponent(c.z);
+  return `https://www.avto.net/Ads/results.asp?znamka=${brand}&model=${/^[\x20-\x7e]*$/.test(m) ? encodeURIComponent(m) : ""}` + (c.y ? `&letnikMin=${c.y - 1}&letnikMax=${c.y + 1}` : "");
+}
+function show(id, keep){
+  const c = data?.v.find(v => v.id === id); if (!c) return;
+  const dlg = $("#card"), top = keep ? $(".dbody", dlg)?.scrollTop : 0, og = c.og || {}, S = steps(c);
+  const tel = (og.kontakt || "").match(/(?:\+386|\b0)[\d\s\/-]{7,}\d/), link = market(c);
+  const map = c.ll && !c.ca ? c.ll.join(",") : c.na || c.kr ? encodeURIComponent((c.na || c.kr) + ", Slovenija") : "";
+  const dep = c.dep ? eur(c.dep) + (c.dn ? " (" + c.dn + ")" : "") : cap(c.fee ? (c.dn || "").replace(/; provizija.*$/, "") : c.dn) || "Ni navedena, preveri v objavi";
+  const spec = [["Letnik", c.y], ["Prevoženi km", c.km ? num(c.km) : ""], ["Gorivo", cap(c.g)], ["Menjalnik", cap(c.m)], ["Moč", c.kw ? `${c.kw} kW (${Math.round(c.kw * 1.36)} KM)` : ""], ["Barva", cap(c.b)]].filter(r => r[1]);
+  const few = spec.length < 3 ? spec.splice(0) : [];
+  const info = [...few, ["Prva registracija", c.reg1], ["VIN", c.vin], ["Varščina", dep], ["Provizija", c.fee ? `od ${eur(c.fee)} + DDV` : ""],
+    ["Kraj", c.na || c.kr], ["Prodajalec", c.s || "Naveden v objavi"], ["Postopek", c.pr], ["Vir", c.src], ["Najdeno", dayName(c.f) + hm(c.f)]].filter(r => r[1]);
+  const many = c.im.length > 1, gal = c.im.length ? `<div class="galw"><div class="gal" tabindex="0" aria-label="Fotografije">${c.im.map((p, i) => `<figure data-im="${p}">${shape(c)}${many ? `<figcaption>${i + 1} / ${c.im.length}</figcaption>` : ""}</figure>`).join("")}</div>${many ? `<button class="nav prev" data-go="-1" aria-label="Prejšnja fotografija" disabled>${ico("prev")}</button><button class="nav next" data-go="1" aria-label="Naslednja fotografija">${ico("next")}</button>` : ""}</div>` : "";
+  const fl = flags(c, true);
+  dlg.innerHTML = `<div class="dtop"><button data-close aria-label="Zapri">${ico("x")}</button><strong></strong>
+<button data-save aria-pressed="${saved.has(id)}">${ico("save")}${saved.has(id) ? "Shranjeno" : "Shrani"}</button><button data-share>${ico("share")}Deli</button></div>
+<div class="dbody"><div class="detail${gal ? "" : " nogal"}">${gal}<div class="main">
+<div class="dname" id="dtitle">${esc(nm(c))}</div><p class="dsub">${[...facts(c), where(c)].filter(Boolean).join(" · ")}</p>
+<div class="dprice">${price(c)}${c.off >= 5 ? "<small>Popust glede na uradno ocenjeno vrednost</small>" : ""}${c.prej ? `<small>Prej ${eur(c.prej[0])}, spremenjeno ${dm(c.prej[1])}</small>` : ""}</div>
+${c.fresh || fl.length ? `<ul class="flags">${c.fresh ? `<li class="good">Novo${daysTo(c.f.slice(0, 10)) ? " včeraj" : hm(c.f)}</li>` : ""}${fl.map(([t, k]) => `<li${k ? ` class="${k}"` : ""}>${esc(cap(t))}</li>`).join("")}</ul>` : ""}${c.pk ? '<p class="dsub">Cena in varščina veljata za celoten komplet, ne samo za to vozilo.</p>' : ""}
+<div class="acts"><a class="btn go" href="${esc(safeUrl(c.u))}" target="_blank" rel="noopener">Odpri objavo</a>
+${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">Cene na avto.net</a>` : ""}
+${map ? `<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${map}" target="_blank" rel="noopener">Zemljevid</a>` : ""}
+${tel ? `<a class="btn" href="tel:${tel[0].replace(/[^\d+]/g, "")}">Pokliči</a>` : ""}</div>
+${S.length ? `<h3>Pomembni datumi</h3><ol class="steps">${S.map(s => { const n = daysTo(s.at); return `<li class="${n < 0 ? "past" : n <= 3 ? "hot" : ""}"><div><b>${s.k}</b>${s.t ? `<br><small>${esc(s.t)}</small>` : ""}</div><div class="when">${dmy(s.at)}${hm(s.at)}<br><small>${inDays(n)}</small></div></li>`; }).join("")}</ol>
+<div class="acts"><button class="btn" data-ics>Dodaj v koledar</button></div>` : ""}
+<h3>Koliko lahko ponudim</h3><div class="calc"><div class="in">
+<label>Prodajna cena<input type="number" inputmode="numeric" min="0" data-c="sell" placeholder="€"></label>
+<label>Popravila in stroški<input type="number" inputmode="numeric" min="0" data-c="cost" placeholder="€"></label>
+<label>Želeni zaslužek<input type="number" inputmode="numeric" min="0" data-c="gain" placeholder="€"></label></div><output></output></div>
+</div><div class="rest">
+<h3>Podatki</h3>${spec.length ? `<dl class="spec">${spec.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>` : ""}<dl class="data">${info.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}${a === "VIN" ? '<button data-vin>Kopiraj</button>' : ""}</dd>`).join("")}</dl>
+<h3>Opis iz objave</h3><p class="text">${esc(c.tt)}</p>
+${c.dok || c.a.length ? `<div class="acts">${(c.dok || []).map(([n, u]) => `<a class="btn" href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(n)}</a>`).join("")}${c.a.map(([s, u]) => `<a class="btn" href="${esc(safeUrl(u))}" target="_blank" rel="noopener">Tudi na ${esc(s)}</a>`).join("")}</div>` : ""}
+<h3><label for="note">Moja opomba</label></h3><textarea id="note" placeholder="Npr. klical, ogled v petek, menjalnik vprašljiv">${esc(notes[id] || "")}</textarea>
+<div class="acts"><button class="btn" data-hide>${hidden.has(id) ? "Vrni na seznam" : "Skrij to vozilo"}</button></div>
+</div></div></div>`;
+  const g = $(".gal", dlg);
+  if (many) g.onscroll = () => { const i = Math.round(g.scrollLeft / g.clientWidth); $(".prev", dlg).disabled = i < 1; $(".next", dlg).disabled = i >= c.im.length - 1; };
+  dlg.querySelectorAll("[data-c]").forEach(i => i.value = sums[id]?.[i.dataset.c] || "");
+  openId = id; lazy(dlg); calc(c);
+  if (!dlg.open) { dlg.showModal(); history.pushState({car: id}, "", location.hash); }
+  $(".dbody", dlg).scrollTop = top || 0;
+}
+function calc(c){
+  const v = {}; $("#card").querySelectorAll("[data-c]").forEach(i => v[i.dataset.c] = +i.value || 0);
+  const out = $("#card output");
+  if (!v.sell) { out.textContent = "Vpiši, za koliko bi vozilo prodal, in dobiš najvišjo ponudbo."; delete sums[c.id]; store.set("izracuni", sums); return; }
+  const fee = (c.fee || 0) * 1.22, max = v.sell - v.cost - v.gain - fee;
+  out.innerHTML = max <= 0 ? "S temi številkami se nakup ne izide." : `Ponudi največ <b>${eur(max)}</b>`
+    + (c.p && max < c.p ? `To je manj od izklicne cene ${eur(c.p)}.` : c.p ? `Do tja imaš nad izklicno ceno še ${eur(max - c.p)}.` : "") + (fee ? ` Upoštevana je provizija ${eur(fee)}.` : "");
+  sums[c.id] = v; store.set("izracuni", sums);
+}
+function ics(c){
+  const z = s => s.replace(/[-:]/g, ""), t = s => String(s).replace(/[\\;,]/g, m => "\\" + m).replace(/\n/g, "\\n");
+  const ev = steps(c).filter(s => daysTo(s.at) >= 0).map((s, i) => {
+    const next = parse(s.at.slice(0, 10)); next.setDate(next.getDate() + 1);
+    const end = [next.getFullYear(), String(next.getMonth() + 1).padStart(2, "0"), String(next.getDate()).padStart(2, "0")].join("");
+    return ["BEGIN:VEVENT", `UID:${c.id}-${i}@vozila`, "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d+/g, ""),
+      ...(s.at.includes("T") ? ["DTSTART:" + z(s.at) + "00", "DURATION:PT1H"] : ["DTSTART;VALUE=DATE:" + z(s.at), "DTEND;VALUE=DATE:" + end]),
+      "SUMMARY:" + t(s.k + ": " + nm(c)), "DESCRIPTION:" + t((c.p ? "Izklicna cena " + eur(c.p) + "\n" : "") + (s.t ? s.t + "\n" : "") + c.u),
+      ...(c.na || c.kr ? ["LOCATION:" + t(c.na || c.kr)] : []), "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + t(s.k + ": " + nm(c)), "TRIGGER:-P1D", "END:VALARM", "END:VEVENT"].join("\r\n"); });
+  if (!ev.length) return toast("Vsi datumi so že mimo");
+  file(["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Vozila//SL", ...ev, "END:VCALENDAR", ""].join("\r\n"), "text/calendar", fold(c.n).replace(/[^a-z0-9]+/g, "-") + ".ics");
+}
+function file(text, type, name){
+  const a = document.createElement("a"); a.download = name;
+  /* iPhone odpre dogodek v koledarju iz naslova data:, ne pa iz naslova blob: */
+  a.href = type === "text/calendar" ? "data:text/calendar;charset=utf-8," + encodeURIComponent(text) : URL.createObjectURL(new Blob([text], {type: type + ";charset=utf-8"}));
+  a.click(); if (a.href.startsWith("blob:")) setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+function csv(){
+  const H = ["Vozilo", "Letnik", "Km", "Gorivo", "kW", "Izklicna cena", "Ocenjena vrednost", "Pod oceno %", "Varščina", "Varščina do", "Rok", "Dražba", "Kraj", "Razdalja km", "Prodajalec", "Postopek", "Opozorila", "VIN", "Opomba", "Povezava"];
+  const q = v => { let s = v === null || v === undefined ? "" : typeof v === "number" ? String(v).replace(".", ",") : String(v); if (/^[=+@-]/.test(s) && typeof v !== "number") s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const rows = selection().sort(SORT[order()]).map(c => [c.n, c.y, c.km, c.g, c.kw, c.p, c.e, c.off || null, c.dep, c.dd && dmy(c.dd), c.d && dmy(c.d), !isBid(c) && c.st ? dmy(c.st) + hm(c.st) : null, c.kr, c.far, c.s, c.pr, c.w.join(", "), c.vin, notes[c.id], c.u].map(q).join(";"));
+  file("﻿" + [H.map(q).join(";"), ...rows].join("\r\n"), "text/csv", "vozila-" + data.t.slice(0, 10) + ".csv");
+}
+
+/* ---------- filtri in moja iskanja ---------- */
+function fillFilters(){
+  const count = {}; data.v.forEach(c => c.z && (count[c.z] = (count[c.z] || 0) + 1));
+  $("[data-f=brand]").innerHTML = '<option value="">vse znamke</option>' + Object.keys(count).sort((a, b) => a.localeCompare(b, "sl")).map(b => `<option value="${esc(b)}">${esc(b)} (${count[b]})</option>`).join("");
+  const y = new Date().getFullYear();
+  $("[data-f=year]").innerHTML = '<option value="0">vsi letniki</option>' + Array.from({length: 22}, (_, i) => `<option>${y - i}</option>`).join("");
+  $("#towns").innerHTML = Object.keys(data.kraji || {}).map(t => `<option value="${esc(t)}">`).join("");
+  document.querySelectorAll("[data-f]").forEach(i => i.type === "checkbox" ? i.checked = f[i.dataset.f] : i.value = i.type === "number" ? f[i.dataset.f] || "" : i.dataset.f === "sort" ? order() : f[i.dataset.f]);
+  $("#home").value = home?.n || "";
+  $("#mine").innerHTML = searches.length ? `<h3>Moja iskanja</h3><ul class="mylist">${searches.map((s, i) => `<li>${esc(s.name)}<button data-drop="${i}">Izbriši</button></li>`).join("")}</ul>` : "";
+}
+function searchName(){
+  const n = [f.brand, $("#q").value.trim(), f.type && TYPES[f.type], f.max && "do " + eur(f.max), f.min && "od " + eur(f.min), f.year && f.year + "+", f.dist && home && f.dist + " km"].filter(Boolean).join(", ");
+  return n ? n[0].toUpperCase() + n.slice(1) : "";
+}
+
+/* ---------- dogodki ---------- */
+const reset = () => { view = "all"; activeSearch = null; f = {...NONE}; $("#q").value = ""; };
+$("#stats").onclick = e => { const b = e.target.closest("button"); if (b) { view = b.dataset.view; if (f.type === "hidden") f.type = ""; render(); } };
+$("#chips").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.search) {
+    const i = +b.dataset.search, s = searches[i];
+    if (activeSearch === i) reset(); else { reset(); f = {...NONE, ...s.f}; $("#q").value = s.q; activeSearch = i; s.seen = data.t > s.seen ? data.t : s.seen; store.set("iskanja", searches); }
+  } else f.type = b.dataset.type;
+  render();
+};
+$("#sort").onchange = e => {
+  setSort(e.target.value); activeSearch = null; render();
+  if (f.sort === "near" && !home) { $("#more").click(); toast("Najprej vpiši svoj kraj"); $("#home").focus(); }
+};
+$("#q").oninput = () => { activeSearch = null; render(); };
+$("#more").onclick = () => { fillFilters(); $("#filters").showModal(); history.pushState({filters: 1}, "", location.hash); };
+$("#filters").addEventListener("input", e => {
+  const i = e.target, k = i.dataset.f;
+  if (i.id === "home") {
+    const hit = Object.keys(data.kraji || {}).find(t => fold(t) === fold(i.value.trim()));
+    home = hit ? {n: hit, ll: data.kraji[hit]} : i.value.trim() ? home : null; store.set("dom", home); measure();
+  } else if (k) {
+    if (k === "sort") setSort(i.value); else f[k] = i.type === "checkbox" ? i.checked : k === "brand" ? i.value : +i.value || 0; activeSearch = null;
+    if ((k === "dist" && f.dist || k === "sort" && f.sort === "near") && !home) { toast("Najprej vpiši svoj kraj"); $("#home").focus(); }
+  }
+  render();
+});
+$("#keep").onclick = () => {
+  const name = searchName();
+  if (!name) return toast("Najprej izberi vsaj en filter");
+  searches = searches.filter(s => s.name !== name); searches.unshift({name, f: {...f}, q: $("#q").value.trim(), seen: data.t}); activeSearch = 0;
+  store.set("iskanja", searches); fillFilters(); render(); toast("Iskanje shranjeno. Najdeš ga na vrhu seznama.");
+};
+$("#csv").onclick = csv;
+$("#filters").addEventListener("click", e => {
+  if (e.target.closest("[data-reset]")) { reset(); fillFilters(); render(); }
+  const d = e.target.closest("[data-drop]");
+  if (d) { searches.splice(+d.dataset.drop, 1); activeSearch = null; store.set("iskanja", searches); fillFilters(); render(); }
+});
+$("#list").onclick = e => {
+  const r = e.target.closest(".car");
+  if (r) show(r.dataset.id);
+  else if (e.target.closest("[data-reset]")) { reset(); render(); }
+  else if (e.target.closest("[data-retry]")) load();
+};
+$("#card").addEventListener("click", async e => {
+  const b = e.target.closest("button"), c = data.v.find(v => v.id === openId); if (!b || !c) return;
+  if ("save" in b.dataset) { saved.has(c.id) ? saved.delete(c.id) : saved.add(c.id); store.set("shranjena", [...saved]); show(c.id, true); render(); $("#card [data-save]").focus(); }
+  else if ("hide" in b.dataset) { const was = hidden.has(c.id); was ? hidden.delete(c.id) : hidden.add(c.id); store.set("skrita", [...hidden]); history.back(); render(); toast(was ? "Vozilo je spet na seznamu" : "Vozilo je skrito"); }
+  else if ("share" in b.dataset) {
+    const text = [nm(c), c.y, c.p && eur(c.p), c.d && "rok " + dmy(c.d)].filter(Boolean).join(", ");
+    if (navigator.share) navigator.share({title: nm(c), text, url: c.u}).catch(() => {});
+    else copy(text + "\n" + c.u, "Kopirano, prilepi v sporočilo");
+  }
+  else if (b.dataset.go) { const g = $("#card .gal"); g.scrollBy({left: b.dataset.go * g.clientWidth, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"}); }
+  else if ("vin" in b.dataset) copy(c.vin, "VIN kopiran");
+  else if ("ics" in b.dataset) ics(c);
+});
+const copy = (t, m) => navigator.clipboard.writeText(t).then(() => toast(m), () => toast("Kopiranje ni uspelo"));
+$("#card").addEventListener("input", e => {
+  if (e.target.dataset.c) calc(data.v.find(v => v.id === openId));
+  if (e.target.id === "note") { const t = e.target.value.trim(); t ? notes[openId] = t : delete notes[openId]; store.set("opombe", notes); }
+});
+/* Okno zapre tudi gumb Nazaj na telefonu. */
+document.querySelectorAll("dialog").forEach(d => {
+  d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) history.back(); });
+  d.addEventListener("cancel", e => { e.preventDefault(); history.back(); });
+});
+addEventListener("popstate", () => { document.querySelectorAll("dialog[open]").forEach(d => { document.body.append($("#toast")); d.close(); }); openId = null; });
+$("#toast").onclick = () => { $("#toast").hidden = true; toast.act?.(); };
+$("#age").onclick = load;
+addEventListener("hashchange", () => { const {car} = readHash(); if (data && car) { tidyHash(); show(car); } load(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+setInterval(() => { if (!document.hidden) load(); }, 120000);
+setInterval(age, 30000);
+addEventListener("resize", chipRow);
+load();
+</script>
+</body>
+</html>
